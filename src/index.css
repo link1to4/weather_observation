@@ -626,18 +626,6 @@ small {
   height: 7px;
   margin: 5px 0;
   border-radius: 9px;
-  background: linear-gradient(
-    to right,
-    #120136,
-    #0077b6,
-    #ade8f4,
-    #0a290a,
-    #5cd65c,
-    #ffebad,
-    #ff8c00,
-    #ff0000,
-    #8126c0
-  );
 }
 .legend-ticks {
   display: flex;

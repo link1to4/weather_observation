@@ -124,30 +124,26 @@ const MANNED_STATIONS_ALTITUDE: Record<string, number> = {
   "467990": 97.8, // 馬祖
 };
 
+const MIN_TEMPERATURE = -1;
+// Colors sampled from the reference legend, one band per °C from −1 to 38.
+const TEMPERATURE_COLORS = [
+  "#107388", "#1f7e94", "#2e899c", "#3c93a7", "#4d9eb1", // −1–3
+  "#5ca9bd", "#67b4c6", "#77bfcd", "#87cbd8", "#95d4e3", // 4–8
+  "#a5e0eb", "#b4e9f7", "#0c924d", "#1c9a53", "#2fa257", // 9–13
+  "#3fa95e", "#51b265", "#62ba6a", "#76c16f", "#85c974", // 14–18
+  "#95d07c", "#a7d984", "#bbdf88", "#cce68f", "#d9f193", // 19–23
+  "#f2f4c3", "#f6e78a", "#f3d575", "#f1c363", "#edb24c", // 24–28
+  "#e99e39", "#e68d29", "#df7c05", "#ef5234", "#ef165b", // 29–33
+  "#ab0639", "#760206", "#9c68ab", "#854f9a", "#80259e", // 34–38
+];
+const TEMPERATURE_GRADIENT = `linear-gradient(to right, ${TEMPERATURE_COLORS.map(
+  (color, index) => `${color} ${100 * index / TEMPERATURE_COLORS.length}% ${100 * (index + 1) / TEMPERATURE_COLORS.length}%`,
+).join(", ")})`;
+
 function getTemperatureColor(temp: number | null): string {
-  if (temp === null) return "#71717a"; // gray-500
-  if (temp >= 38) return "#8126c0"; // 紫色 (>= 38°C)
-  if (temp >= 37) return "#9a004c"; // 深桃紅 (37°C ~ 38°C)
-  if (temp >= 35) return "#b30000"; // 深紅 (35°C ~ 37°C)
-  if (temp >= 33) return "#ff0000"; // 鮮紅 (33°C ~ 35°C)
-  if (temp >= 31) return "#ff5500"; // 橘紅 (31°C ~ 33°C)
-  if (temp >= 29) return "#ff8c00"; // 深橘 (29°C ~ 31°C)
-  if (temp >= 27) return "#ffb300"; // 橙黃/淺橘 (27°C ~ 29°C)
-  if (temp >= 25) return "#ffebad"; // 鵝黃/米白 (25°C ~ 27°C)
-  if (temp >= 23) return "#d1f2a5"; // 嫩綠/淺黃綠 (23°C ~ 25°C)
-  if (temp >= 21) return "#9ade73"; // 淺綠 (21°C ~ 23°C)
-  if (temp >= 19) return "#5cd65c"; // 草綠 (19°C ~ 21°C)
-  if (temp >= 17) return "#2eb82e"; // 綠色 (17°C ~ 19°C)
-  if (temp >= 15) return "#1f7a1f"; // 深綠 (15°C ~ 17°C)
-  if (temp >= 13) return "#145214"; // 墨綠 (13°C ~ 15°C)
-  if (temp >= 11) return "#0a290a"; // 極深綠 (11°C ~ 13°C)
-  if (temp >= 9) return "#ade8f4"; // 粉藍/極淺藍 (9°C ~ 11°C)
-  if (temp >= 7) return "#48cae4"; // 淺天藍 (7°C ~ 9°C)
-  if (temp >= 5) return "#0096c7"; // 天藍 (5°C ~ 7°C)
-  if (temp >= 3) return "#0077b6"; // 藍色 (3°C ~ 5°C)
-  if (temp >= 1) return "#023e8a"; // 深藍 (1°C ~ 3°C)
-  if (temp >= -1) return "#03045e"; // 暗藍 (-1°C ~ 1°C)
-  return "#120136"; // 極暗紫藍 (< -1°C)
+  if (temp === null || !Number.isFinite(temp)) return "#71717a";
+  const index = Math.floor(temp) - MIN_TEMPERATURE;
+  return TEMPERATURE_COLORS[Math.max(0, Math.min(index, TEMPERATURE_COLORS.length - 1))];
 }
 
 export default function WeatherMap({
@@ -665,7 +661,7 @@ export default function WeatherMap({
         {mapLayer === 'none' && <span>未顯示測站</span>}
         {(mapLayer === 'all' || mapLayer === 'weather') && <>
         <span>● 氣象站 · 氣溫 °C</span>
-        <div className="temperature-gradient" />
+        <div className="temperature-gradient" style={{ backgroundImage: TEMPERATURE_GRADIENT }} />
         <div className="legend-ticks">
           <span>−1</span>
           <span>10</span>
